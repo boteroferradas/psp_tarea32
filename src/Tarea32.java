@@ -25,28 +25,60 @@ public class Tarea32 {
         System.out.println("Introduce la segunda URL: (ej. https://example.com)");
         String url2 = teclado.nextLine().trim();
 
+        System.out.println("Probando " + url1 + "...");
+        Resultado res1 = analizarUrl(cliente, url1, 3);
 
-        try {
-            System.out.println("Probando " + url1 + "...");
-            Resultado res1 = analizarUrl(cliente, url1, 3);
+        System.out.println("Probando " + url2 + "...");
+        Resultado res2 = analizarUrl(cliente, url2, 3);
 
-            System.out.println("Probando " + url2 + "...");
-            Resultado res2 = analizarUrl(cliente, url2, 3);
-
+        if (res1 != null && res2 != null) {
             if (res1.mediaMs() < res2.mediaMs()) {
-                System.out.println("La web más rapida ha sido: " + url1 + " con una media de " + res1.mediaMs() + "ms");
+                System.out.println("La web más rapida ha sido: " + url1 + " con una media de " + res1.mediaMs() + " ms");
 
             } else if (res2.mediaMs() < res1.mediaMs()) {
-                System.out.println("La web más rapida ha sido: " + url1 + "con una media de " + res1.mediaMs() + " ms");
+                System.out.println("La web más rapida ha sido: " + url1 + " con una media de " + res1.mediaMs() + " ms");
             }
 
             if (res1.caracteres() > res2.caracteres()) {
-                System.out.println("La web con mas contenido ha sido: " + url1 + "con" + res1.caracteres() + "caracteres");
+                System.out.println("La web con mas contenido ha sido: " + url1 + " con " + res1.caracteres() + " caracteres");
             } else {
-                System.out.println("La web con mas contenido ha sido: " + url2 + "con " + res2.caracteres() + " caracteres");
+                System.out.println("La web con mas contenido ha sido: " + url2 + " con " + res2.caracteres() + " caracteres");
+            }
+    } else if (res1 != null) {
+            System.out.println("La unica web accesible fue: " + url1);
+            System.out.println("Tiene una media de " + res1.mediaMs() + "ms");
+            System.out.println("Tiene un contenido de " + res1.caracteres() + " caracteres");
+    } else if (res2 != null) {
+            System.out.println("la unica web accesible fue: " + url2);
+            System.out.println("Tiene una media de " + res2.mediaMs() + "ms");
+            System.out.println("Tiene un contenido de " + res2.caracteres() + " caracteres");
+    } else {
+            System.out.println("Ninguna de las dos web pudo se comprobada");
+        }
+    }
 
+    private static Resultado analizarUrl(HttpClient cliente, String url, int intentos) {
+        try {
+            HttpRequest peticion = HttpRequest.newBuilder()
+                    .uri(URI.create(url))
+                    .timeout(Duration.ofSeconds(4))
+                    .GET()
+                    .build();
+
+            long sumaTotalNs = 0;
+            int caracteres = 0;
+
+            for (int i = 1; i <= intentos; i++) {
+                long inicio = System.nanoTime();
+                HttpResponse<String> respuesta = cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
+                long duracionNs = System.nanoTime() - inicio;
+
+                caracteres = respuesta.body().length();
+                sumaTotalNs += duracionNs;
             }
 
+            double mediaMs = (sumaTotalNs / 1000000.0) / intentos;
+            return new Resultado(mediaMs, caracteres);
 
         } catch (IllegalArgumentException e) {
             System.err.println("La URL introducida no es válida. Asegurate de incluir http:// o https://");
@@ -57,30 +89,6 @@ public class Tarea32 {
         } catch (InterruptedException e) {
             System.err.println("Petición interrumpida");
         }
-    }
-
-    private static Resultado analizarUrl(HttpClient cliente, String url, int intentos) throws IOException, InterruptedException{
-
-        HttpRequest peticion = HttpRequest.newBuilder()
-                .uri(URI.create(url))
-                .timeout(Duration.ofSeconds(4))
-                .GET()
-                .build();
-
-        long sumaTotalNs = 0;
-        int caracteres = 0;
-
-        for (int i = 1; i <= intentos; i++) {
-            long inicio = System.nanoTime();
-            HttpResponse<String> respuesta = cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
-            long duracionNs = System.nanoTime() - inicio;
-
-            caracteres = respuesta.body().length();
-            sumaTotalNs += duracionNs;
-        }
-
-        double mediaMs = (sumaTotalNs / 1000000.0) / intentos;
-
-        return new Resultado(mediaMs, caracteres);
+        return null;
     }
 }

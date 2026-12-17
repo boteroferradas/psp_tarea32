@@ -17,7 +17,9 @@ public class Tarea32 {
 
     public static void main(String[] args) {
         Scanner teclado = new Scanner(System.in);
-        HttpClient cliente = HttpClient.newHttpClient();
+        HttpClient cliente = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(4))
+                .build();
 
         System.out.println("Introduce la primera URL: (ej. https://example.com)");
         String url1 = teclado.nextLine().trim();

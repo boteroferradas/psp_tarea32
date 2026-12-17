@@ -17,14 +17,14 @@ public class Tarea32 {
 
     public static void main(String[] args) {
         Scanner teclado = new Scanner(System.in);
+        HttpClient cliente = HttpClient.newHttpClient();
 
-        System.out.println("Introduce la primera URL: ");
+        System.out.println("Introduce la primera URL: (ej. https://example.com)");
         String url1 = teclado.nextLine().trim();
 
-        System.out.println("Introduce la segunda URL: ");
+        System.out.println("Introduce la segunda URL: (ej. https://example.com)");
         String url2 = teclado.nextLine().trim();
 
-        HttpClient cliente = HttpClient.newHttpClient();
 
         try {
             System.out.println("Probando " + url1 + "...");
@@ -34,16 +34,16 @@ public class Tarea32 {
             Resultado res2 = analizarUrl(cliente, url2, 3);
 
             if (res1.mediaMs() < res2.mediaMs()) {
-                System.out.println("La web más rapida ha sido: " + url1 + "con una media de " + res1.mediaMs() + "ms");
+                System.out.println("La web más rapida ha sido: " + url1 + " con una media de " + res1.mediaMs() + "ms");
 
             } else if (res2.mediaMs() < res1.mediaMs()) {
-                System.out.println("La web más rapida ha sido: " + url1 + "con una media de " + res1.mediaMs() + "ms");
+                System.out.println("La web más rapida ha sido: " + url1 + "con una media de " + res1.mediaMs() + " ms");
             }
 
             if (res1.caracteres() > res2.caracteres()) {
                 System.out.println("La web con mas contenido ha sido: " + url1 + "con" + res1.caracteres() + "caracteres");
             } else {
-                System.out.println("La web con mas contenido ha sido: " + url2 + "con" + res2.caracteres() + "caracteres");
+                System.out.println("La web con mas contenido ha sido: " + url2 + "con " + res2.caracteres() + " caracteres");
 
             }
 
@@ -79,7 +79,7 @@ public class Tarea32 {
             sumaTotalNs += duracionNs;
         }
 
-        double mediaMs = (sumaTotalNs / 1_000_000.0) / intentos;
+        double mediaMs = (sumaTotalNs / 1000000.0) / intentos;
 
         return new Resultado(mediaMs, caracteres);
     }

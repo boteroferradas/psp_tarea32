@@ -4,9 +4,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Scanner;
 
@@ -38,22 +35,24 @@ public class Tarea32 {
                 System.out.println("La web más rapida ha sido: " + url1 + " con una media de " + res1.mediaMs() + " ms");
 
             } else if (res2.mediaMs() < res1.mediaMs()) {
-                System.out.println("La web más rapida ha sido: " + url1 + " con una media de " + res1.mediaMs() + " ms");
+                System.out.println("La web más rapida ha sido: " + url2 + " con una media de " + res2.mediaMs() + " ms");
+            } else {
+                System.out.println("Las dos webs han empatado en rapidez: " + res1.mediaMs() + " : " + res2.mediaMs());
             }
 
             if (res1.caracteres() > res2.caracteres()) {
                 System.out.println("La web con mas contenido ha sido: " + url1 + " con " + res1.caracteres() + " caracteres");
-            } else {
+            } else if (res1.caracteres() < res2.caracteres()) {
                 System.out.println("La web con mas contenido ha sido: " + url2 + " con " + res2.caracteres() + " caracteres");
+            } else {
+                System.out.println("Las dos webs tienen el mismo numero de caracteres: " + res1.caracteres() + " : "+ res2.caracteres());
             }
     } else if (res1 != null) {
-            System.out.println("La unica web accesible fue: " + url1);
-            System.out.println("Tiene una media de " + res1.mediaMs() + "ms");
-            System.out.println("Tiene un contenido de " + res1.caracteres() + " caracteres");
+            System.out.println("La web más rapida ha sido: " + res1.mediaMs() + "ms");
+            System.out.println("La web con mas contenido ha sido " + res1.caracteres() + " caracteres");
     } else if (res2 != null) {
-            System.out.println("la unica web accesible fue: " + url2);
-            System.out.println("Tiene una media de " + res2.mediaMs() + "ms");
-            System.out.println("Tiene un contenido de " + res2.caracteres() + " caracteres");
+            System.out.println("La web más rapida ha sido: " + res2.mediaMs() + "ms");
+            System.out.println("La web con mas contenido ha sido " + res2.caracteres() + " caracteres");
     } else {
             System.out.println("Ninguna de las dos web pudo se comprobada");
         }
@@ -80,7 +79,8 @@ public class Tarea32 {
             }
 
             double mediaMs = (sumaTotalNs / 1000000.0) / intentos;
-            return new Resultado(mediaMs, caracteres);
+            double mediaRedondeada = Math.round(mediaMs);
+            return new Resultado(mediaRedondeada, caracteres);
 
         } catch (IllegalArgumentException e) {
             System.err.println("La URL introducida no es válida. Asegurate de incluir http:// o https://");
